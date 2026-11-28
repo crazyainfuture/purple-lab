@@ -9,7 +9,7 @@ model_list:
   # 藍方：呼叫量小、需要穩定結構化輸出，用 Gemini Flash 免費層
   - model_name: blue-agent
     litellm_params:
-      model: gemini/gemini-2.5-flash
+      model: gemini/gemini-3.5-flash
       api_key: os.environ/GEMINI_API_KEY
       rpm: 10
 
