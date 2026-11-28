@@ -1,0 +1,4 @@
+.env
+suricata/logs/*.json
+runs/
+work_record.txt

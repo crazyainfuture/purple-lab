@@ -1,0 +1,44 @@
+%YAML 1.1
+---
+# 最小化設定：只開我們需要的 eve.json 欄位，Round 0 不載入任何偵測規則
+# （baseline = 空規則集，偵測率從 0% 起算）。
+
+vars:
+  address-groups:
+    HOME_NET: "[172.16.0.0/12,192.168.0.0/16,10.0.0.0/8]"
+    EXTERNAL_NET: "!$HOME_NET"
+
+default-rule-path: /etc/suricata/rules
+rule-files:
+  - local.rules   # Round 0 留空；之後藍方產生的規則會寫進這個檔案
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert:
+            payload: yes
+            payload-printable: yes   # 讓 payload（含注入字串）以可讀文字存下來
+            metadata: yes
+        - http:
+            extended: yes            # user_agent、referer、url 等欄位
+        - anomaly:
+            enabled: yes
+
+af-packet:
+  - interface: eth0
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+
+stats:
+  enabled: no
+
+# 讓 suricatasc -c reload-rules 可用（藍方改完規則後 reload）
+unix-command:
+  enabled: yes
+
+logging:
+  default-log-level: notice

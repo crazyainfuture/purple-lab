@@ -1,0 +1,63 @@
+services:
+  juiceshop:
+    image: bkimminich/juice-shop:latest
+    container_name: juiceshop
+    ports:
+      - "3000:3000"
+    networks:
+      - lab-net
+
+  # Suricata 以 sidecar 形式共用 juiceshop 的網路 namespace，
+  # 這樣它看得到進出 juiceshop 容器的所有封包（包含 http payload）。
+  suricata:
+    image: jasonish/suricata:latest
+    container_name: suricata
+    network_mode: "service:juiceshop"
+    cap_add: # 替容器額外加上 Linux 權限
+      - NET_ADMIN # 管理網路設定
+      - NET_RAW # 開 raw socket 抓封包（af-packet 需要）
+      - SYS_NICE # 調整執行緒優先權（Suricata 效能設定會用到）
+    volumes:
+      - ./suricata/suricata.yaml:/config/suricata.yaml:ro  # 設定檔，ro = 唯讀
+      - ./suricata/rules:/etc/suricata/rules:rw # 規則資料夾，rw = 可讀寫（藍方寫新規則進來）
+      - ./suricata/logs:/var/log/suricata:rw # 日誌輸出到主機，Wazuh 也從這裡讀
+    command: -i eth0 -c /config/suricata.yaml # command 是傳給映像檔入口程式的參數 
+    # -i eth0 指定要監聽的網卡，-c 指定設定檔
+    depends_on:
+      - juiceshop # 先啟動 juiceshop 再啟動它
+
+  wazuh-manager:
+    image: wazuh/wazuh-manager:4.9.0
+    container_name: wazuh-manager
+    networks:
+      - lab-net
+    ports:
+      - "55000:55000"   # Wazuh API（可選，debug 用）
+    volumes:
+      # 把 suricata 的 eve.json 唯讀掛進 manager，當成它的「local」log 來源。
+      - ./suricata/logs:/suricata-logs:ro
+      - ./wazuh/config/local_rules.xml:/wazuh-config-mount/etc/rules/local_rules.xml:ro  # 自訂規則
+      - ./wazuh/config/local_decoder.xml:/wazuh-config-mount/etc/decoders/local_decoder.xml:ro # 自訂 decoder
+      
+    depends_on:
+      - suricata
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    container_name: litellm
+    networks:
+      - lab-net
+    ports:
+      - "4000:4000"
+    env_file:
+      - .env
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro  # 模型清單和路由設定
+    command: ["--config", "/app/config.yaml", "--port", "4000"] # 啟動參數：指定設定檔和埠
+
+networks:
+  lab-net:
+    driver: bridge  # 建一個自訂的橋接網路。同網路內的容器可以互相用服務名稱連線（例如 http://litellm:4000）
+
+volumes:
+  wazuh-alerts:

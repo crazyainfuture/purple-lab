@@ -1,0 +1,29 @@
+<group name="suricata_eve,">
+
+  <!--
+    Wazuh 內建規則集已有 Suricata 規則：
+      86600  Suricata messages（辨識 eve.json 事件）
+      86601  Suricata: Alert - $(alert.signature)（level 3）
+    事件一旦被內建規則鏈匹配，就不會再比對頂層的自訂規則，
+    所以自訂規則要用 if_sid 掛在 86601 底下，而不是自己從頭比對 event_type。
+    （規則欄位路徑沒有 data. 前綴，例如 alert.signature_id。）
+    - 自訂規則要用 100000 以上
+    - 嚴重度 0–16。0 = 噤聲(不告警),數字越大越嚴重
+    - <if_sid> — 「只有當第 N 條規則先中了,才來看我這條」
+  -->
+
+  <!-- Day 1 連通性測試：對應 suricata/rules/local.rules 裡的 sid:9000001 -->
+  <rule id="100101" level="3">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^9000001$</field>
+    <description>DAY1 connectivity test alert reached Wazuh</description>
+  </rule>
+
+  <rule id="100110" level="3">
+    <if_sid>86602</if_sid>
+    <description>R0: Suricata HTTP event</description>
+    <group>suricata,http,</group>
+    <options>no_full_log</options>
+  </rule>
+
+</group>

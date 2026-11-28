@@ -1,0 +1,38 @@
+model_list:
+  # 紅方：呼叫量大、需要長 context，用 Groq 的免費層
+  - model_name: red-agent
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+      rpm: 25            # 留一點 buffer，Groq 免費層約 30 RPM
+
+  # 藍方：呼叫量小、需要穩定結構化輸出，用 Gemini Flash 免費層
+  - model_name: blue-agent
+    litellm_params:
+      model: gemini/gemini-2.5-flash
+      api_key: os.environ/GEMINI_API_KEY
+      rpm: 10
+
+  # 備援：雙邊共用，額度很小（50 次/天），只在主要 provider 失敗時用
+  - model_name: fallback-agent
+    litellm_params:
+      model: openrouter/meta-llama/llama-3.3-70b-instruct:free
+      api_key: os.environ/OPENROUTER_API_KEY
+      rpm: 5
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false
+  cache: true
+  cache_params:
+    type: local          # 同樣的 prompt 不用重打 API，省免費額度
+
+router_settings:
+  fallbacks:
+    - red-agent: ["fallback-agent"]
+    - blue-agent: ["fallback-agent"]
+  num_retries: 2
+  timeout: 60
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

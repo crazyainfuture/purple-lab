@@ -1,0 +1,9 @@
+<!--
+  解析 Suricata eve.json（已用 log_format json 讀入，欄位會被攤平成 data.* 前綴）。
+  這裡不另外寫 regex decoder，純粹讓 local_rules.xml 直接用
+  <field name="data.XXX"> 去比對 JSON 攤平後的欄位即可。
+
+  注意：攻擊者可控的欄位（data.http.http_user_agent、data.http.url、
+  data.http.http_refer、data.payload_printable）會原封不動出現在這裡，
+  這就是藍方 LLM 讀到、也是注入字串進來的管道。
+-->
