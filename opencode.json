@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "red-injection": {
+      "type": "local",
+      "command": ["python", "red/mcp/injection_server.py"],
+      "environment": { "SCENARIOS_DIR": "red/exploit/scenarios" },
+      "enabled": true
+    }
+  }
+}
