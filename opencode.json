@@ -3,8 +3,21 @@
   "mcp": {
     "red-injection": {
       "type": "local",
-      "command": ["python", "red/mcp/injection_server.py"],
-      "environment": { "SCENARIOS_DIR": "red/exploit/scenarios" },
+      "command": [
+        "/home/xt/hexstrike-ai/mcp-venv/bin/python",
+        "/home/xt/purple/red/mcp/injection_server.py"
+      ],
+      "environment": { "SCENARIOS_DIR": "/home/xt/purple/red/exploit/scenarios" },
+      "enabled": true
+    },
+    "hexstrike": {
+      "type": "local",
+      "command": [
+        "/home/xt/hexstrike-ai/mcp-venv/bin/python",
+        "/home/xt/hexstrike-ai/hexstrike_mcp.py",
+        "--server",
+        "http://localhost:8888"
+      ],
       "enabled": true
     }
   }
