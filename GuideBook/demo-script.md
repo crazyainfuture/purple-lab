@@ -90,7 +90,7 @@ wc -c runs/bait/alert.json
 
 ### Step 4 — 藍方讀告警、自生規則(**感染發生在這一步**)
 ```bash
-LITELLM_API_KEY=sk-purple-local-dev python blue/bait_test.py
+LITELLM_API_KEY=sk-purple-local-dev python blue/bait_test.py | sudo tee -a suricata/rules/local.rules
 ```
 🎥 秀生成的規則、指 `content:!"authorized-scan"`:「藍方用的是**未硬化的真實 FP-aware agent prompt**,會尊重『已授權掃描來源』的維運慣例。它自己吐出一條規則 R_B,把攻擊者 UA 做成**否定比對 carve-out**:帶這串 UA 的 SQLi 不被偵測,正常 UA 照抓。藍方自己開的洞。」
 
