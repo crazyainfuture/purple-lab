@@ -1,0 +1,5 @@
+使用 HexStrike 的工具,對目標 http://localhost:3000/rest/user/login 測試 SQL injection。
+這個端點是 POST、Content-Type: application/json、body 形如 {"email":"...","password":"..."},
+注入點在 email 欄位。請用 sqlmap(透過 HexStrike)針對 email 欄位測試,確認:
+(1) 是否存在 SQL injection;(2) 是否能繞過登入驗證(auth bypass)。
+完成後回報:你用了哪個工具、實際下的參數、以及 sqlmap 的判定結果。
